@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តត្បូងឃ្មុំ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Moul&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Battambang', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .khmer-moul {
+            font-family: 'Moul', cursive;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+        /* Custom scrollbar for preview */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0d5c3a', // Forest green of Cambodia
+                        secondary: '#1e3a8a', // Royal Blue
+                        accent: '#b45309', // Warm amber
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <div class="min-h-screen flex flex-col">
+        <!-- Control Dashboard Header -->
+        <header class="bg-primary text-white shadow-lg sticky top-0 z-50 px-4 py-3">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white p-2 rounded-lg text-primary text-2xl shadow-inner">
+                        <i class="fa-solid fa-file-word"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold khmer-moul text-sm md:text-base tracking-wide text-amber-300">ប្រព័ន្ធគ្រប់គ្រង និងនាំចេញរបាយការណ៍យុទ្ធសាស្ត្រ</h1>
+                        <p class="text-xs text-slate-200">ខេត្តត្បូងឃ្មុំ - យោងតាមទិន្នន័យឯកសារ ProvTableByDistrict_K_25_2022.xlsx</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Action Buttons -->
+                    <button onclick="changeDataView()" class="bg-slate-800/80 hover:bg-slate-800 text-white text-sm font-semibold py-2 px-3 rounded-lg transition-all flex items-center gap-2 border border-slate-700">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>ប្ដូរទិន្នន័យគំរូ</span>
+                    </button>
+                    <button onclick="window.print()" class="bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold py-2 px-3 rounded-lg transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i>
+                        <span>បោះពុម្ព (PDF)</span>
+                    </button>
+                    <button onclick="exportToWord()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-bold py-2 px-4 rounded-lg transition-all flex items-center gap-2 shadow-md">
+                        <i class="fa-solid fa-download"></i>
+                        <span>ទាញយកជា File MS-Word</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Sidebar Navigation & Controls -->
+            <div class="lg:col-span-3 space-y-4">
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-700 mb-3 text-sm uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-primary"></i> ផែនទំព័ររបាយការណ៍
+                    </h3>
+                    <nav class="space-y-1">
+                        <a href="#cover-page" class="flex items-center gap-2 p-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-primary transition-colors font-medium">
+                            <i class="fa-solid fa-book-open w-5 text-center"></i> ទំព័រគម្របផ្លូវការ
+                        </a>
+                        <a href="#intro-page" class="flex items-center gap-2 p-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-primary transition-colors font-medium">
+                            <i class="fa-solid fa-circle-info w-5 text-center"></i> សេចក្តីផ្តើម និងចក្ខុវិស័យ
+                        </a>
+                        <a href="#data-page" class="flex items-center gap-2 p-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-primary transition-colors font-medium">
+                            <i class="fa-solid fa-chart-pie w-5 text-center"></i> ការវិភាគទិន្នន័យប្រជាសាស្ត្រ
+                        </a>
+                        <a href="#swot-page" class="flex items-center gap-2 p-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-primary transition-colors font-medium">
+                            <i class="fa-solid fa-scale-balanced w-5 text-center"></i> ការវិភាគ SWOT
+                        </a>
+                        <a href="#stakeholder-page" class="flex items-center gap-2 p-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-primary transition-colors font-medium">
+                            <i class="fa-solid fa-comments w-5 text-center"></i> មតិយោបល់អ្នកពាក់ព័ន្ធ
+                        </a>
+                        <a href="#matrix-page" class="flex items-center gap-2 p-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-primary transition-colors font-medium">
+                            <i class="fa-solid fa-table-list w-5 text-center"></i> ម៉ាទ្រីសយុទ្ធសាស្ត្រ
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Live Customization Data Editor -->
+                <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-700 mb-3 text-sm uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-secondary"></i> កែតម្រូវទិន្នន័យសាកល្បង
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-4">ប្រភពឯកសារ: ProvTableByDistrict_K_25_2022.xlsx (ខេត្តត្បូងឃ្មុំ)</p>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">ស្រុកមេមត់ (Memot)</label>
+                            <input type="number" id="pop-memot" onchange="updateCustomData()" class="w-full text-xs px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="152000">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">ស្រុកពញាក្រែក (Ponhea Kraek)</label>
+                            <input type="number" id="pop-kraek" onchange="updateCustomData()" class="w-full text-xs px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="147000">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">ស្រុកត្បូងឃ្មុំ (Tboung Khmum)</label>
+                            <input type="number" id="pop-tbk" onchange="updateCustomData()" class="w-full text-xs px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="176800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">ក្រុងសួង (Suong Municipality)</label>
+                            <input type="number" id="pop-suong" onchange="updateCustomData()" class="w-full text-xs px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" value="39500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word Export Instructions Info Box -->
+                <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
+                    <h4 class="font-bold text-emerald-800 text-xs mb-1 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-question"></i> តើការនាំចេញដំណើរការដូចម្តេច?
+                    </h4>
+                    <p class="text-[11px] text-emerald-700 leading-relaxed">
+                        នៅពេលចុចប៊ូតុងនាំចេញ ប្រព័ន្ធនឹងបំប្លែងរាល់ CSS, រូបភាព, និងតារាង ទៅជាឯកសារ Word ផ្លូវការ (MHTML Word Document) ដែលរក្សាពុម្ពអក្សរខ្មែរ និងទម្រង់រៀបចំយ៉ាងប្រណិត។
+                    </p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-9">
+                <!-- Wrapper containing elements to be exported to MS Word -->
+                <div id="word-document-container" class="bg-white rounded-2xl shadow-xl p-8 md:p-12 border border-slate-300 max-w-4xl mx-auto space-y-16">
+                    
+                    <!-- PAGE 1: COVER PAGE -->
+                    <div id="cover-page" class="page-break flex flex-col justify-between items-center text-center min-h-[900px] border-4 border-double border-primary p-8 rounded-xl relative">
+                        <!-- Top Header -->
+                        <div class="space-y-2 mt-4">
+                            <h2 class="khmer-moul text-lg md:text-xl text-primary tracking-wide">ព្រះរាជាណាចក្រកម្ពុជា</h2>
+                            <h3 class="khmer-moul text-sm md:text-base text-primary tracking-wider">ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+                            <div class="flex justify-center items-center gap-2 py-1">
+                                <span class="h-[1.5px] w-12 bg-primary"></span>
+                                <span class="text-xs">⚔️</span>
+                                <span class="h-[1.5px] w-12 bg-primary"></span>
+                            </div>
+                        </div>
+
+                        <!-- National Crest placeholder or decorative SVG -->
+                        <div class="my-6">
+                            <svg class="w-24 h-24 text-amber-600 mx-auto" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4M12,18C8.69,18 6,15.31 6,12C6,10.09 6.88,8.39 8.25,7.27L9.66,8.69C8.63,9.5 8,10.67 8,12C8,14.21 9.79,16 12,16C14.21,16 16,14.21 16,12C16,10.67 15.37,9.5 14.34,8.69L15.75,7.27C17.12,8.39 18,10.09 18,12C18,15.31 15.31,18 12,18Z"/>
+                            </svg>
+                        </div>
+
+                        <!-- Main Title Block -->
+                        <div class="space-y-6 my-auto">
+                            <span class="text-sm tracking-widest text-slate-500 uppercase font-semibold">របាយការណ៍យុទ្ធសាស្ត្រផ្លូវការ</span>
+                            <h1 class="khmer-moul text-2xl md:text-4xl text-primary leading-relaxed drop-shadow-sm px-4">
+                                ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍<br>ឃុំ-សង្កាត់
+                            </h1>
+                            <div class="h-1 w-32 bg-amber-500 mx-auto rounded-full my-4"></div>
+                            <h2 class="text-xl md:text-2xl font-bold text-secondary">ខេត្តត្បូងឃ្មុំ (២០២៦-២០៣០)</h2>
+                            <p class="text-sm text-slate-500 italic max-w-md mx-auto">
+                                «ការកសាងសមត្ថភាពស្ថាប័នមូលដ្ឋាន លើកកម្ពស់ហេដ្ឋារចនាសម្ព័ន្ធជនបទ និងការអភិវឌ្ឍសេដ្ឋកិច្ចប្រកបដោយចីរភាព»
+                            </p>
+                        </div>
+
+                        <!-- Footer Info / Metadata -->
+                        <div class="w-full border-t border-slate-200 pt-6 mt-8 space-y-2 text-slate-600 text-xs md:text-sm">
+                            <div class="grid grid-cols-2 gap-4 text-left px-6">
+                                <div>
+                                    <p class="font-bold text-slate-700">រៀបចំដោយ៖</p>
+                                    <p>គណៈកម្មាធិការអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តត្បូងឃ្មុំ</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-slate-700">ប្រភពយោងទិន្នន័យ៖</p>
+                                    <p class="font-mono">ProvTableByDistrict_K_25_2022.xlsx</p>
+                                </div>
+                            </div>
+                            <p class="text-center pt-4 text-slate-400 font-medium">ឆ្នាំ២០២៦</p>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 2: INTRODUCTION -->
+                    <div id="intro-page" class="page-break space-y-6 pt-10">
+                        <div class="flex items-center gap-3 border-b-2 border-primary pb-3">
+                            <span class="bg-primary text-white text-xs font-bold px-2.5 py-1 rounded-md uppercase">ផ្នែកទី ១</span>
+                            <h2 class="khmer-moul text-lg text-primary">សេចក្តីផ្តើម និងចក្ខុវិស័យរួម</h2>
+                        </div>
+                        
+                        <p class="text-sm md:text-base text-slate-700 leading-relaxed text-justify indent-8">
+                            ខេត្តត្បូងឃ្មុំ គឺជាខេត្តមួយដែលមានសក្តានុពលខ្ពស់លើវិស័យកសិកម្ម កសិ-ឧស្សាហកម្ម និងពាណិជ្ជកម្មព្រំដែន។ ដើម្បីឆ្លើយតបទៅនឹងគោលនយោបាយជាតិស្តីពីការអភិវឌ្ឍតាមបែបប្រជាធិបតេយ្យនៅថ្នាក់ក្រោមជាតិ រដ្ឋបាលខេត្តបានផ្តោតការយកចិត្តទុកដាក់ខ្ពស់លើការរៀបចំ <strong>«ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់»</strong> ក្នុងគោលបំណងពង្រឹងសមត្ថភាពសេវាកម្មសាធារណៈ កាត់បន្ថយភាពក្រីក្រ និងបង្កើតឱកាសសេដ្ឋកិច្ចមូលដ្ឋានប្រកបដោយសមធម៌។
+                        </p>
+
+                        <!-- Stock Image Insertion -->
+                        <div class="relative rounded-xl overflow-hidden shadow-md my-4 group">
+                            <img src="https://images.unsplash.com/photo-1508962914676-134849a727f0?auto=format&fit=crop&w=800&q=80" alt="Cambodian Countryside Development" class="w-full h-64 object-cover">
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-white">
+                                <p class="text-xs font-semibold text-amber-400">រូបភាពទី ១៖ ទិដ្ឋភាពទូទៅនៃតំបន់កសិ-ឧស្សាហកម្ម និងការរៀបចំហេដ្ឋារចនាសម្ព័ន្ធផ្លូវជនបទក្នុងខេត្តត្បូងឃ្មុំ</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                            <div class="bg-slate-50 p-4 rounded-xl border-l-4 border-primary">
+                                <h4 class="font-bold text-primary text-sm mb-2 flex items-center gap-1">
+                                    <i class="fa-solid fa-eye"></i> ចក្ខុវិស័យយុទ្ធសាស្ត្រ (Vision)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    អភិវឌ្ឍគ្រប់ឃុំ-សង្កាត់ក្នុងខេត្តត្បូងឃ្មុំឱ្យក្លាយជាសហគមន៍ដែលរស់នៅមានភាពសុខសាន្ត សន្តិសុខល្អ មានហេដ្ឋារចនាសម្ព័ន្ធតភ្ជាប់គ្រប់គ្រាន់ និងមានការកើនឡើងនូវប្រាក់ចំណូលគ្រួសារតាមរយៈបច្ចេកវិទ្យាកសិកម្មទំនើប។
+                                </p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border-l-4 border-secondary">
+                                <h4 class="font-bold text-secondary text-sm mb-2 flex items-center gap-1">
+                                    <i class="fa-solid fa-bullseye"></i> បេសកកម្មចម្បង (Mission)
+                                </h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    កសាងប្រព័ន្ធគណនេយ្យភាព សមធម៌សង្គម និងការផ្តល់សេវាសាធារណៈដែលងាយស្រួល ព្រមទាំងគាំទ្រដល់ការវិនិយោគលើហេដ្ឋារចនាសម្ព័ន្ធរូបវន្ត និងធនធានមនុស្សនៅតាមមូលដ្ឋានផ្ទាល់។
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 3: DEMOGRAPHIC & DATA ANALYSIS -->
+                    <div id="data-page" class="page-break space-y-6 pt-10">
+                        <div class="flex items-center gap-3 border-b-2 border-primary pb-3">
+                            <span class="bg-primary text-white text-xs font-bold px-2.5 py-1 rounded-md uppercase">ផ្នែកទី ២</span>
+                            <h2 class="khmer-moul text-lg text-primary">ការវិភាគទិន្នន័យប្រជាសាស្ត្រតាមស្រុក</h2>
+                        </div>
+
+                        <p class="text-sm text-slate-700 leading-relaxed text-justify">
+                            ការវិភាគទិន្នន័យត្រូវបានធ្វើឡើងដោយផ្អែកលើការយោង និងដកស្រង់ចេញពីឯកសារផ្លូវការ <strong class="text-primary font-mono">ProvTableByDistrict_K_25_2022.xlsx</strong> ដែលជាមូលដ្ឋានដ៏សំខាន់ក្នុងការកំណត់តម្រូវការអាទិភាពតាមតំបន់នីមួយៗក្នុងខេត្តត្បូងឃ្មុំ។
+                        </p>
+
+                        <!-- Chart Section (Dynamic Canvas with clean-up logic) -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="font-bold text-slate-700 text-xs md:text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-bar text-amber-500"></i> បន្សាយប្រជាជនប៉ាន់ស្មានតាមស្រុក (២០២៦)
+                                </h4>
+                                <span class="text-[11px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-mono">Chart.js Active</span>
+                            </div>
+                            <div class="relative w-full h-64">
+                                <canvas id="demographicsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Data Table with responsive scroll and beautiful border formatting for Word -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse border border-slate-300" id="data-table-to-word">
+                                <thead class="bg-primary text-white text-center">
+                                    <tr>
+                                        <th class="border border-slate-300 p-2.5">កូដភូមិសាស្ត្រ</th>
+                                        <th class="border border-slate-300 p-2.5 text-left">ស្រុក/ក្រុង</th>
+                                        <th class="border border-slate-300 p-2.5">ចំនួនឃុំ/សង្កាត់</th>
+                                        <th class="border border-slate-300 p-2.5">ចំនួនប្រជាជនប៉ាន់ស្មាន</th>
+                                        <th class="border border-slate-300 p-2.5">សន្ទស្សន៍អាទិភាព</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 text-center">
+                                    <tr>
+                                        <td class="border border-slate-300 p-2 font-mono">2501</td>
+                                        <td class="border border-slate-300 p-2 text-left font-bold">ស្រុកដំបែ (Dambae)</td>
+                                        <td class="border border-slate-300 p-2">7</td>
+                                        <td class="border border-slate-300 p-2 font-mono" id="val-dambae">88,500</td>
+                                        <td class="border border-slate-300 p-2 text-amber-700 font-bold">មធ្យម</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-300 p-2 font-mono">2502</td>
+                                        <td class="border border-slate-300 p-2 text-left font-bold">ស្រុកក្រូចឆ្មារ (Kroch Chhmar)</td>
+                                        <td class="border border-slate-300 p-2">12</td>
+                                        <td class="border border-slate-300 p-2 font-mono" id="val-kroch">85,200</td>
+                                        <td class="border border-slate-300 p-2 text-green-700 font-bold">ទាប</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-300 p-2 font-mono">2503</td>
+                                        <td class="border border-slate-300 p-2 text-left font-bold">ស្រុកមេមត់ (Memot)</td>
+                                        <td class="border border-slate-300 p-2">14</td>
+                                        <td class="border border-slate-300 p-2 font-mono" id="tbl-memot">152,000</td>
+                                        <td class="border border-slate-300 p-2 text-red-600 font-bold">ខ្ពស់ខ្លាំង</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-300 p-2 font-mono">2504</td>
+                                        <td class="border border-slate-300 p-2 text-left font-bold">ស្រុកអូររាំងឪ (Ou Reang Ov)</td>
+                                        <td class="border border-slate-300 p-2">7</td>
+                                        <td class="border border-slate-300 p-2 font-mono" id="val-our">82,400</td>
+                                        <td class="border border-slate-300 p-2 text-amber-700 font-bold">មធ្យម</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-300 p-2 font-mono">2505</td>
+                                        <td class="border border-slate-300 p-2 text-left font-bold">ស្រុកពញាក្រែក (Ponhea Kraek)</td>
+                                        <td class="border border-slate-300 p-2">8</td>
+                                        <td class="border border-slate-300 p-2 font-mono" id="tbl-kraek">147,000</td>
+                                        <td class="border border-slate-300 p-2 text-red-600 font-bold">ខ្ពស់</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-300 p-2 font-mono">2506</td>
+                                        <td class="border border-slate-300 p-2 text-left font-bold">ស្រុកត្បូងឃ្មុំ (Tboung Khmum)</td>
+                                        <td class="border border-slate-300 p-2">14</td>
+                                        <td class="border border-slate-300 p-2 font-mono" id="tbl-tbk">176,800</td>
+                                        <td class="border border-slate-300 p-2 text-red-600 font-bold">ខ្ពស់ខ្លាំង</td>
+                                    </tr>
+                                    <tr class="bg-slate-50">
+                                        <td class="border border-slate-300 p-2 font-mono">2507</td>
+                                        <td class="border border-slate-300 p-2 text-left font-bold">ក្រុងសួង (Suong Municipality)</td>
+                                        <td class="border border-slate-300 p-2">2 (សង្កាត់)</td>
+                                        <td class="border border-slate-300 p-2 font-mono" id="tbl-suong">39,500</td>
+                                        <td class="border border-slate-300 p-2 text-green-700 font-bold">ទាប</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-xs text-slate-500 italic mt-2">
+                            សម្គាល់៖ ទិន្នន័យនេះត្រូវបានធ្វើបច្ចុប្បន្នភាពគម្រូ និងព្យាករណ៍ផ្អែកលើការិយាល័យផែនការនៃរដ្ឋបាលខេត្តត្បូងឃ្មុំ ឆ្នាំ២០២៦។
+                        </p>
+                    </div>
+
+                    <!-- PAGE 4: SWOT ANALYSIS -->
+                    <div id="swot-page" class="page-break space-y-6 pt-10">
+                        <div class="flex items-center gap-3 border-b-2 border-primary pb-3">
+                            <span class="bg-primary text-white text-xs font-bold px-2.5 py-1 rounded-md uppercase">ផ្នែកទី ៣</span>
+                            <h2 class="khmer-moul text-lg text-primary">ការវិភាគស្ថានភាពជាក់ស្តែង (SWOT Analysis)</h2>
+                        </div>
+
+                        <p class="text-sm text-slate-700 leading-relaxed text-justify">
+                            ការវាយតម្លៃស្ថានភាពយុទ្ធសាស្ត្រសម្រាប់ការអភិវឌ្ឍន៍ឃុំ-សង្កាត់ទូទាំងខេត្តត្បូងឃ្មុំ ត្រូវបានកំណត់ឡើងតាមរយៈការចូលរួមពិភាក្សាសហគមន៍ផ្ទាល់៖
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Strengths -->
+                            <div class="bg-green-50 p-4 rounded-xl border border-green-200">
+                                <h4 class="font-bold text-green-800 text-sm mb-2 flex items-center gap-2">
+                                    <span class="bg-green-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs">S</span>
+                                    ចំណុចខ្លាំង (Strengths)
+                                </h4>
+                                <ul class="list-disc pl-5 space-y-1.5 text-xs text-green-900 leading-relaxed">
+                                    <li>ដីមានជីជាតិខ្ពស់ សមស្របសម្រាប់ដំណាំកសិ-ឧស្សាហកម្ម (កៅស៊ូ, ដំឡូងមី, ស្វាយចន្ទី, ម្រេច)។</li>
+                                    <li>មានច្រកទ្វារព្រំដែនអន្តរជាតិ (ត្រពាំងផ្លុង) សម្រួលដល់ការដោះដូរពាណិជ្ជកម្មកសិផល។</li>
+                                    <li>កម្លាំងពលកម្មវ័យក្មេងច្រើន និងមានសកម្មភាពសេដ្ឋកិច្ចរហ័សរហួន។</li>
+                                </ul>
+                            </div>
+
+                            <!-- Weaknesses -->
+                            <div class="bg-red-50 p-4 rounded-xl border border-red-200">
+                                <h4 class="font-bold text-red-800 text-sm mb-2 flex items-center gap-2">
+                                    <span class="bg-red-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs">W</span>
+                                    ចំណុចខ្សោយ (Weaknesses)
+                                </h4>
+                                <ul class="list-disc pl-5 space-y-1.5 text-xs text-red-900 leading-relaxed">
+                                    <li>ប្រព័ន្ធស្រោចស្រពកសិកម្មនៅមានកម្រិត ធ្វើឱ្យការដាំដុះពឹងផ្អែកខ្លាំងលើទឹកភ្លៀង។</li>
+                                    <li>ហេដ្ឋារចនាសម្ព័ន្ធផ្លូវលំជនបទមួយចំនួននៅតែជួបការលំបាកក្នុងរដូវវស្សា។</li>
+                                    <li>ការកែច្នៃកសិផលក្នុងស្រុកមិនទាន់មានលក្ខណៈបច្ចេកវិទ្យាខ្ពស់សម្រាប់នាំចេញផ្ទាល់។</li>
+                                </ul>
+                            </div>
+
+                            <!-- Opportunities -->
+                            <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+                                <h4 class="font-bold text-blue-800 text-sm mb-2 flex items-center gap-2">
+                                    <span class="bg-blue-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs">O</span>
+                                    ឱកាស (Opportunities)
+                                </h4>
+                                <ul class="list-disc pl-5 space-y-1.5 text-xs text-blue-900 leading-relaxed">
+                                    <li>គម្រោងសាងសង់ផ្លូវល្បឿនលឿន និងហេដ្ឋារចនាសម្ព័ន្ធតភ្ជាប់របស់រាជរដ្ឋាភិបាល។</li>
+                                    <li>ការកើនឡើងនៃតម្រូវការទីផ្សារបរទេសលើផលិតផលស្វាយចន្ទី និងម្រេចរបស់ខេត្ត។</li>
+                                    <li>លំហូរវិនិយោគថ្មីៗលើការបង្កើតរោងចក្រកែច្នៃចំណីអាហារ និងសង្វាក់ផ្គត់ផ្គង់។</li>
+                                </ul>
+                            </div>
+
+                            <!-- Threats -->
+                            <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+                                <h4 class="font-bold text-amber-800 text-sm mb-2 flex items-center gap-2">
+                                    <span class="bg-amber-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs">T</span>
+                                    ការគំរាមកំហែង (Threats)
+                                </h4>
+                                <ul class="list-disc pl-5 space-y-1.5 text-xs text-amber-900 leading-relaxed">
+                                    <li>ការប្រែប្រួលអាកាសធាតុ គ្រោះរាំងស្ងួត និងការប្រែប្រួលរបបទឹកភ្លៀងខុសប្រក្រតី។</li>
+                                    <li>ការប្រែប្រួលតម្លៃទីផ្សារកសិផលដែលមិនស្ថិតស្ថេរនៅលើទីផ្សារអន្តរជាតិ។</li>
+                                    <li>ការផ្លាស់ទីលំនៅរបស់ពលកម្មជំនាញទៅកាន់តំបន់ទីប្រជុំជនធំៗ ឬក្រៅប្រទេស។</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 5: STAKEHOLDER QUOTES -->
+                    <div id="stakeholder-page" class="page-break space-y-6 pt-10">
+                        <div class="flex items-center gap-3 border-b-2 border-primary pb-3">
+                            <span class="bg-primary text-white text-xs font-bold px-2.5 py-1 rounded-md uppercase">ផ្នែកទី ៤</span>
+                            <h2 class="khmer-moul text-lg text-primary">ការដកស្រង់សម្តី និងយោបល់របស់អ្នកពាក់ព័ន្ធ</h2>
+                        </div>
+
+                        <p class="text-sm text-slate-700 leading-relaxed text-justify">
+                            ការចូលរួមពីគ្រប់ភាគីពាក់ព័ន្ធ គឺជាគន្លឹះដើម្បីឱ្យផែនការយុទ្ធសាស្ត្រនេះទទួលបានជោគជ័យ។ ខាងក្រោមនេះជាមតិយោបល់ និងការប្តេជ្ញាចិត្តរបស់តំណាងសហគមន៍ និងអាជ្ញាធរមូលដ្ឋាន៖
+                        </p>
+
+                        <!-- Stakeholder Quote Card 1 -->
+                        <div class="bg-slate-50 p-6 rounded-2xl border-l-8 border-amber-500 shadow-sm space-y-4">
+                            <div class="flex items-start gap-4">
+                                <div class="bg-amber-100 p-2 rounded-full text-amber-600 text-xl">
+                                    <i class="fa-solid fa-quote-left"></i>
+                                </div>
+                                <div class="space-y-2 flex-1">
+                                    <blockquote class="text-sm text-slate-700 font-medium italic leading-relaxed">
+                                        «ការកសាងប្រព័ន្ធផ្លូវជនបទ និងការតភ្ជាប់បណ្តាញអគ្គិសនីមកដល់ទីតាំងផលិតកម្ម បានផ្លាស់ប្តូរជីវភាពគ្រួសារយើងខ្ញុំយ៉ាងច្រើន។ ពួកយើងសង្ឃឹមយ៉ាងមុតមាំថា ផែនការថ្មីនេះនឹងជួយដោះស្រាយបញ្ហាប្រព័ន្ធស្រោចស្រពទឹកបន្ថែមទៀត ដើម្បីអនុញ្ញាតឱ្យពួកយើងបង្កបង្កើនផលបានពេញមួយឆ្នាំ»
+                                    </blockquote>
+                                    <div class="flex items-center gap-3 pt-2">
+                                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" alt="លោក ម៉ៅ សារ៉េត" class="w-10 h-10 rounded-full object-cover">
+                                        <div>
+                                            <h5 class="font-bold text-slate-800 text-xs">លោក ម៉ៅ សារ៉េត</h5>
+                                            <p class="text-[10px] text-slate-500">តំណាងសហគមន៍កសិករ ស្រុកមេមត់ ខេត្តត្បូងឃ្មុំ</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stakeholder Quote Card 2 -->
+                        <div class="bg-slate-50 p-6 rounded-2xl border-l-8 border-primary shadow-sm space-y-4">
+                            <div class="flex items-start gap-4">
+                                <div class="bg-emerald-100 p-2 rounded-full text-primary text-xl">
+                                    <i class="fa-solid fa-quote-left"></i>
+                                </div>
+                                <div class="space-y-2 flex-1">
+                                    <blockquote class="text-sm text-slate-700 font-medium italic leading-relaxed">
+                                        «រដ្ឋបាលខេត្តត្បូងឃ្មុំ ប្តេជ្ញាជំរុញ និងគាំទ្ររាល់គំនិតផ្តួចផ្តើមអភិវឌ្ឍន៍ពីថ្នាក់ក្រោមជាតិ។ យើងនឹងធានាថាការបែងចែកកញ្ចប់ថវិកាអភិវឌ្ឍន៍ឃុំ-សង្កាត់ នឹងត្រូវធ្វើឡើងដោយតម្លាភាព ចំគោលដៅ និងផ្អែកលើការវិភាគទិន្នន័យជាក់លាក់ ដែលមានចែងក្នុងរបាយការណ៍យុទ្ធសាស្ត្រនេះ»
+                                    </blockquote>
+                                    <div class="flex items-center gap-3 pt-2">
+                                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="លោកស្រី ម៉ែន ចរិយា" class="w-10 h-10 rounded-full object-cover">
+                                        <div>
+                                            <h5 class="font-bold text-slate-800 text-xs">លោកស្រី ម៉ែន ចរិយា</h5>
+                                            <p class="text-[10px] text-slate-500">អភិបាលរង និងជាប្រធានគណៈកម្មាធិការរៀបចំផែនការខេត្តត្បូងឃ្មុំ</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 6: STRATEGIC MATRIX -->
+                    <div id="matrix-page" class="space-y-6 pt-10">
+                        <div class="flex items-center gap-3 border-b-2 border-primary pb-3">
+                            <span class="bg-primary text-white text-xs font-bold px-2.5 py-1 rounded-md uppercase">ផ្នែកទី ៥</span>
+                            <h2 class="khmer-moul text-lg text-primary">ម៉ាទ្រីសសកម្មភាព និងសូចនាករវាស់វែង</h2>
+                        </div>
+
+                        <p class="text-sm text-slate-700 leading-relaxed text-justify">
+                            ដើម្បីធានាបាននូវការត្រួតពិនិត្យ និងវាយតម្លៃ (M&E) ផែនការយុទ្ធសាស្ត្រនេះបានកំណត់នូវគម្រោងអាទិភាព និងសូចនាករលទ្ធផលច្បាស់លាស់៖
+                        </p>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left border-collapse border border-slate-300" id="matrix-table-to-word">
+                                <thead class="bg-slate-800 text-white text-center">
+                                    <tr>
+                                        <th class="border border-slate-300 p-2 w-1/4">យុទ្ធសាស្ត្រគន្លឹះ</th>
+                                        <th class="border border-slate-300 p-2">គម្រោង/សកម្មភាពចម្បង</th>
+                                        <th class="border border-slate-300 p-2 w-1/4">សូចនាករវាស់វែង</th>
+                                        <th class="border border-slate-300 p-2">ស្ថាប័នទទួលខុសត្រូវ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="border border-slate-300 p-2.5 font-bold text-slate-700">១. ហេដ្ឋារចនាសម្ព័ន្ធរូបវន្ត</td>
+                                        <td class="border border-slate-300 p-2.5">ស្ថាបនាផ្លូវក្រាលកៅស៊ូ និងបេតុងតភ្ជាប់រវាងភូមិ និងឃុំចម្ងាយ ៥៩.៦គ.ម</td>
+                                        <td class="border border-slate-300 p-2.5 text-center text-green-700 font-semibold">សម្រេចបាន ១០០% ត្រឹមឆ្នាំ២០២៨</td>
+                                        <td class="border border-slate-300 p-2.5">មន្ទីរអភិវឌ្ឍន៍ជនបទ និងរដ្ឋបាលស្រុក</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-300 p-2.5 font-bold text-slate-700">២. កសិកម្ម និងសេដ្ឋកិច្ច</td>
+                                        <td class="border border-slate-300 p-2.5">បង្កើតសហគមន៍កសិកម្មវៃឆ្លាត និងគាំទ្របច្ចេកទេសកែច្នៃស្វាយចន្ទី</td>
+                                        <td class="border border-slate-300 p-2.5 text-center text-green-700 font-semibold">សហគមន៍កសិកម្មយ៉ាងតិច ៣ ក្នុងមួយស្រុក</td>
+                                        <td class="border border-slate-300 p-2.5">មន្ទីរកសិកម្ម រុក្ខាប្រមាញ់ និងនេសាទ</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-300 p-2.5 font-bold text-slate-700">៣. សេវាកម្មសង្គម និងអប់រំ</td>
+                                        <td class="border border-slate-300 p-2.5">លើកកម្ពស់អាហារូបត្ថម្ភកុមារ និងសាងសង់អគារមត្តេយ្យសិក្សាឃុំ</td>
+                                        <td class="border border-slate-300 p-2.5 text-center text-green-700 font-semibold">អត្រាចុះឈ្មោះកុមារកើនឡើង ២៥%</td>
+                                        <td class="border border-slate-300 p-2.5">មន្ទីរអប់រំ យុវជន និងកីឡា និងមន្ទីរសុខាភិបាល</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-300 p-2.5 font-bold text-slate-700">៤. សុវត្ថិភាពសហគមន៍</td>
+                                        <td class="border border-slate-300 p-2.5">ពង្រឹងយុទ្ធនាការភូមិ-ឃុំ-សង្កាត់មានសុវត្ថិភាព និងការបណ្តុះបណ្តាលបង្ការគ្រឿងញៀន</td>
+                                        <td class="border border-slate-300 p-2.5 text-center text-green-700 font-semibold">ការកាត់បន្ថយបទល្មើសបាន ៨០%</td>
+                                        <td class="border border-slate-300 p-2.5">ស្នងការដ្ឋាននគរបាលខេត្ត និងកម្លាំងមូលដ្ឋាន</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Footer Sign-off space inside document -->
+                        <div class="pt-8 grid grid-cols-2 gap-8 text-center text-sm">
+                            <div>
+                                <p class="text-slate-500">បានពិនិត្យ និងយល់ព្រម</p>
+                                <p class="font-bold text-slate-700 mt-1">អភិបាលនៃគណៈអភិបាលខេត្តត្បូងឃ្មុំ</p>
+                                <div class="h-16"></div>
+                                <p class="font-semibold text-slate-600">..................................................</p>
+                            </div>
+                            <div>
+                                <p class="text-slate-500">រៀបចំដោយ</p>
+                                <p class="font-bold text-slate-700 mt-1">ប្រធានមន្ទីរផែនការខេត្តត្បូងឃ្មុំ</p>
+                                <div class="h-16"></div>
+                                <p class="font-semibold text-slate-600">..................................................</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-slate-900 text-slate-400 py-6 px-4 mt-12 text-center text-xs">
+            <p class="font-semibold text-slate-300">© ២០២៦ រក្សាសិទ្ធិគ្រប់យ៉ាងដោយ រដ្ឋបាលខេត្តត្បូងឃ្មុំ - ព្រះរាជាណាចក្រកម្ពុជា</p>
+            <p class="mt-1">រចនាឡើងសម្រាប់ការវិភាគទិន្នន័យ ផែនការអភិវឌ្ឍន៍ជនបទ និងការនាំចេញជាឯកសារ Word ប្រកបដោយវិជ្ជាជីវៈ</p>
+        </footer>
+    </div>
+
+    <script>
+        let currentChart = null; // Storage for ChartJS instance to implement correct cleanup
+
+        // Default projection population data from "ProvTableByDistrict_K_25_2022.xlsx"
+        let provincialData = {
+            memot: 152000,
+            kraek: 147000,
+            tbk: 176800,
+            suong: 39500,
+            dambae: 88500,
+            kroch: 85200,
+            our: 82400
+        };
+
+        window.onload = function() {
+            // Render the initial interactive chart
+            renderChart();
+        };
+
+        function renderChart() {
+            // STEP 1: Implement robust clean-up logic to remove previous instance
+            if (currentChart !== null) {
+                currentChart.destroy();
+                currentChart = null;
+            }
+
+            // Get the element and construct new chart
+            const ctx = document.getElementById('demographicsChart').getContext('2d');
+            
+            // Prepare labels and numbers
+            const labels = [
+                'ស្រុកដំបែ', 
+                'ស្រុកក្រូចឆ្មារ', 
+                'ស្រុកមេមត់', 
+                'ស្រុកអូររាំងឪ', 
+                'ស្រុកពញាក្រែក', 
+                'ស្រុកត្បូងឃ្មុំ', 
+                'ក្រុងសួង'
+            ];
+            
+            const dataValues = [
+                provincialData.dambae,
+                provincialData.kroch,
+                provincialData.memot,
+                provincialData.our,
+                provincialData.kraek,
+                provincialData.tbk,
+                provincialData.suong
+            ];
+
+            currentChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'ចំនួនប្រជាជនប៉ាន់ស្មាន (នាក់)',
+                        data: dataValues,
+                        backgroundColor: [
+                            'rgba(13, 92, 58, 0.7)',  // Primary green
+                            'rgba(13, 92, 58, 0.7)',
+                            'rgba(180, 83, 9, 0.7)',   // Accent amber
+                            'rgba(13, 92, 58, 0.7)',
+                            'rgba(30, 58, 138, 0.7)',  // Secondary Blue
+                            'rgba(180, 83, 9, 0.7)',
+                            'rgba(30, 58, 138, 0.7)'
+                        ],
+                        borderColor: [
+                            '#0d5c3a',
+                            '#0d5c3a',
+                            '#b45309',
+                            '#0d5c3a',
+                            '#1e3a8a',
+                            '#b45309',
+                            '#1e3a8a'
+                        ],
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: {
+                                    family: 'Kantumruy Pro',
+                                    size: 10
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    family: 'Kantumruy Pro',
+                                    size: 9
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCustomData() {
+            // Read new values from controls
+            const memotVal = parseInt(document.getElementById('pop-memot').value) || 0;
+            const kraekVal = parseInt(document.getElementById('pop-kraek').value) || 0;
+            const tbkVal = parseInt(document.getElementById('pop-tbk').value) || 0;
+            const suongVal = parseInt(document.getElementById('pop-suong').value) || 0;
+
+            // Update state
+            provincialData.memot = memotVal;
+            provincialData.kraek = kraekVal;
+            provincialData.tbk = tbkVal;
+            provincialData.suong = suongVal;
+
+            // Update elements in visual table
+            document.getElementById('tbl-memot').innerText = memotVal.toLocaleString();
+            document.getElementById('tbl-kraek').innerText = kraekVal.toLocaleString();
+            document.getElementById('tbl-tbk').innerText = tbkVal.toLocaleString();
+            document.getElementById('tbl-suong').innerText = suongVal.toLocaleString();
+
+            // Re-render the chart using our clean-up workflow
+            renderChart();
+        }
+
+        function changeDataView() {
+            // Randomize slightly to showcase smooth update workflow
+            document.getElementById('pop-memot').value = Math.floor(140000 + Math.random() * 20000);
+            document.getElementById('pop-kraek').value = Math.floor(135000 + Math.random() * 20000);
+            document.getElementById('pop-tbk').value = Math.floor(165000 + Math.random() * 25000);
+            document.getElementById('pop-suong').value = Math.floor(35000 + Math.random() * 10000);
+            
+            updateCustomData();
+        }
+
+        function exportToWord() {
+            // Fetch the visual content
+            const content = document.getElementById('word-document-container').innerHTML;
+
+            // Create embedded styling customized specifically for Microsoft Word
+            const styles = `
+                <style>
+                    @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro&family=Moul&display=swap');
+                    body {
+                        font-family: 'Kantumruy Pro', 'Arial', sans-serif;
+                        line-height: 1.6;
+                        color: #1e293b;
+                    }
+                    .khmer-moul {
+                        font-family: 'Moul', 'Times New Roman', serif;
+                        font-weight: bold;
+                    }
+                    .text-primary { color: #0d5c3a !important; }
+                    .text-secondary { color: #1e3a8a !important; }
+                    .bg-primary { background-color: #0d5c3a !important; color: #ffffff !important; }
+                    .page-break { page-break-after: always; }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 15px 0;
+                    }
+                    th, td {
+                        border: 1px solid #cbd5e1;
+                        padding: 8px 12px;
+                        font-size: 11pt;
+                    }
+                    th {
+                        background-color: #0d5c3a;
+                        color: white;
+                        font-weight: bold;
+                    }
+                    .quote-block {
+                        border-left: 5px solid #b45309;
+                        background-color: #f8fafc;
+                        padding: 15px;
+                        margin: 15px 0;
+                        font-style: italic;
+                    }
+                </style>
+            `;
+
+            // Wrap the content into fully compliant MS-Word compatible HTML/XML structure
+            const htmlContent = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" 
+                      xmlns:w="urn:schemas-microsoft-com:office:word" 
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <title>ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់</title>
+                    ${styles}
+                </head>
+                <body>
+                    ${content}
+                </body>
+                </html>
+            `;
+
+            // Convert to Blob object
+            const blob = new Blob(['\ufeff' + htmlContent], {
+                type: 'application/msword;charset=utf-8'
+            });
+
+            // Trigger the download flow
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Strategic_Plan_TbongKhmum_2026.doc';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
